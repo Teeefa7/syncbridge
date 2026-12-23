@@ -75,7 +75,10 @@ tests/           xUnit integration tests with WebApplicationFactory
 
 ## Screenshots
 
-SCREENSHOT_TABLE
+| | |
+| --- | --- |
+| ![01-overview.png](docs/screenshots/01-overview.png) Overview: synced, invoiced, waiting and failed counts, runs, and a signed test webhook delivered | ![02-synced-orders.png](docs/screenshots/02-synced-orders.png) Orders in SQL with payment status, source (pull or webhook) and accounting invoice number |
+| ![03-failures-and-retries.png](docs/screenshots/03-failures-and-retries.png) Failures: a dead letter with the accounting API's validation error, and invoices retrying with backoff while the circuit breaker is open | ![04-hangfire-jobs.png](docs/screenshots/04-hangfire-jobs.png) Hangfire recurring jobs: pull every 5 minutes, send the outbox every minute |
 
 All orders and customers are generated. No real store or customer data is used.
 
