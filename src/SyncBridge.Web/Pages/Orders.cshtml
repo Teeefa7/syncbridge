@@ -1,0 +1,35 @@
+@page
+@model OrdersModel
+@{ ViewData["Title"] = "Synced orders"; var pages = (int)Math.Ceiling(Model.Total / (double)OrdersModel.PageSize); }
+<div class="page-head">
+    <div><h1>Synced orders</h1><p class="muted">@Model.Total.ToString("N0") orders in the local database</p></div>
+    <form method="get" class="search"><input name="q" value="@Model.Q" placeholder="Order #, customer or email" /><button class="btn btn-ghost">Search</button></form>
+</div>
+<div class="card">
+    <table class="table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th class="right">Total</th><th>Payment</th><th>Source</th><th>Invoice</th><th>Created (UTC)</th></tr></thead>
+        <tbody>
+            @foreach (var o in Model.Orders)
+            {
+                <tr>
+                    <td class="strong">@o.OrderNumber<div class="muted small">id @o.ExternalId</div></td>
+                    <td>@o.CustomerName<div class="muted small">@o.CustomerEmail</div></td>
+                    <td class="small">@string.Join(", ", o.Lines.Select(l => l.Quantity > 1 ? $"{l.Quantity}× {l.Title}" : l.Title))</td>
+                    <td class="right">@o.Total.ToString("C2")</td>
+                    <td><span class="badge pay-@o.FinancialStatus">@o.FinancialStatus</span></td>
+                    <td><span class="badge trig-@o.Source">@o.Source</span></td>
+                    <td>@if (o.InvoiceId is not null) { <code>@o.InvoiceId</code> } else if (o.FinancialStatus == "paid") { <span class="muted small">queued</span> } else { <span class="muted small">not needed</span> }</td>
+                    <td class="muted">@o.CreatedAt.ToString("MMM d, HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (pages > 1)
+    {
+        <div class="pager">
+            @if (Model.PageNo > 1) { <a class="btn btn-ghost btn-sm" href="?q=@Model.Q&p=@(Model.PageNo - 1)">← Previous</a> }
+            <span class="muted small">Page @Model.PageNo of @pages</span>
+            @if (Model.PageNo < pages) { <a class="btn btn-ghost btn-sm" href="?q=@Model.Q&p=@(Model.PageNo + 1)">Next →</a> }
+        </div>
+    }
+</div>

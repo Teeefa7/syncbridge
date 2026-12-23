@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SyncBridge.Web/SyncBridge.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SyncBridge.Tests/SyncBridge.Tests.csproj" />
+  </Folder>
+</Solution>

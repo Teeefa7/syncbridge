@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · SyncBridge</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M8 12h13l-3-3M24 20H11l3 3' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <a href="/" class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h12l-3-3M19 15H7l3 3"/></svg></span> SyncBridge</a>
+        <div class="flow">
+            <div class="node"><span class="dot shop"></span>Shopify store</div>
+            <div class="arrow">↓ orders</div>
+            <div class="node"><span class="dot db"></span>SQL database</div>
+            <div class="arrow">↓ invoices</div>
+            <div class="node"><span class="dot acc"></span>Accounting</div>
+        </div>
+        <nav class="side-nav">
+            <a href="/" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")">Overview</a>
+            <a href="/Orders" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Orders" ? "active" : "")">Synced orders</a>
+            <a href="/Failures" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Failures" ? "active" : "")">Failures</a>
+            <a href="/hangfire">Background jobs ↗</a>
+            <a href="/health">Health check ↗</a>
+        </nav>
+        <div class="side-foot muted small">Demo mode: mock Shopify and accounting APIs in-process.</div>
+    </aside>
+    <main class="content">@RenderBody()</main>
+</div>
+</body>
+</html>

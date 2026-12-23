@@ -1,0 +1,24 @@
+# Runs SyncBridge with SQL Server 2022 Developer edition (orders and Hangfire job storage).
+# Starting the sqlserver service means you accept the SQL Server EULA:
+# set ACCEPT_EULA=Y in a .env file next to this file before `docker compose up`.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:-N}
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:-Your_strong_password1}
+      MSSQL_PID: Developer
+    ports: ["1433:1433"]
+  web:
+    build: .
+    depends_on: [sqlserver]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__Provider: SqlServer
+      ConnectionStrings__SqlServer: Server=sqlserver,1433;Database=SyncBridge;User Id=sa;Password=${SA_PASSWORD:-Your_strong_password1};TrustServerCertificate=True
+      Shopify__BaseUrl: ${SHOPIFY_BASE_URL:-http://localhost:8080/mock/shopify}
+      Shopify__AccessToken: ${SHOPIFY_TOKEN:-shpat_demo}
+      Shopify__WebhookSecret: ${SHOPIFY_WEBHOOK_SECRET:-demo_webhook_secret_change_me}
+      Accounting__BaseUrl: ${ACCOUNTING_BASE_URL:-http://localhost:8080/mock/accounting}
+    ports: ["8080:8080"]
+    restart: on-failure

@@ -1,0 +1,41 @@
+@page
+@model FailuresModel
+@{ ViewData["Title"] = "Failures"; }
+<div class="page-head"><div><h1>Failures</h1><p class="muted">Nothing is dropped silently: every failed hand-off waits here with its reason.</p></div></div>
+@if (Model.Flash is not null) { <div class="alert alert-info">@Model.Flash</div> }
+<div class="card">
+    <div class="card-head"><h2>Dead letters: invoices that need a person</h2><span class="badge @(Model.DeadLetters.Count > 0 ? "status-failed" : "status-succeeded")">@Model.DeadLetters.Count</span></div>
+    <table class="table">
+        <thead><tr><th>Order</th><th>Customer email</th><th>Attempts</th><th>Last error</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var m in Model.DeadLetters)
+            {
+                <tr><td class="strong">@m.Order?.OrderNumber</td><td><code>@m.Order?.CustomerEmail</code></td><td>@m.Attempts</td><td class="error">@m.LastError</td>
+                    <td class="right"><form method="post" asp-page-handler="Retry" asp-route-id="@m.Id"><button class="btn btn-ghost btn-sm">Retry</button></form></td></tr>
+            }
+            @if (Model.DeadLetters.Count == 0) { <tr><td colspan="5" class="muted center">No dead letters.</td></tr> }
+        </tbody>
+    </table>
+</div>
+<div class="grid-2">
+    <div class="card">
+        <h2>Retrying automatically</h2>
+        <table class="table">
+            <thead><tr><th>Order</th><th>Attempts</th><th>Next try (UTC)</th><th>Last error</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.Retrying) { <tr><td class="strong">@m.Order?.OrderNumber</td><td>@m.Attempts of @OutboxDispatcher.MaxAttempts</td><td>@m.NextAttemptAt.ToString("HH:mm:ss")</td><td class="error small">@m.LastError</td></tr> }
+                @if (Model.Retrying.Count == 0) { <tr><td colspan="4" class="muted center">Nothing waiting for a retry.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Failed sync runs</h2>
+        <table class="table">
+            <thead><tr><th>#</th><th>Started</th><th>Error</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.FailedRuns) { <tr><td>@r.Id</td><td>@r.StartedAt.ToString("MMM d, HH:mm")</td><td class="error small">@r.Error</td></tr> }
+                @if (Model.FailedRuns.Count == 0) { <tr><td colspan="3" class="muted center">No failed runs.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

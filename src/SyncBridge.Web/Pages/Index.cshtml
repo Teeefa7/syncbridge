@@ -1,0 +1,59 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Overview"; var max = Math.Max(1, Model.Daily.Max(d => d.Orders)); }
+<div class="page-head">
+    <div><h1>Order sync overview</h1><p class="muted">Shopify orders pulled every 5 minutes and pushed in real time by webhook, then invoiced in accounting.</p></div>
+    <div class="actions">
+        <form method="post" asp-page-handler="Sync"><button class="btn btn-primary">Run sync now</button></form>
+        <form method="post" action="/mock/shopify/send-webhook"><button class="btn btn-ghost">Send test webhook</button></form>
+    </div>
+</div>
+@if (Model.Flash is not null) { <div class="alert alert-info">@Model.Flash</div> }
+@if (Model.Webhook is not null) { <div class="alert @(Model.Webhook == 200 ? "alert-success" : "alert-danger")">Webhook for order @Model.WebhookOrder delivered: HTTP @Model.Webhook. The order is stored and its invoice is queued.</div> }
+<div class="stats">
+    <div class="stat"><span class="stat-label">Orders synced</span><span class="stat-value">@Model.OrdersTotal.ToString("N0")</span><span class="stat-sub">@Model.OrdersToday today · @Model.RevenueToday.ToString("C0") paid</span></div>
+    <div class="stat"><span class="stat-label">Invoiced</span><span class="stat-value">@Model.Invoiced.ToString("N0")</span><span class="stat-sub">@(Model.OrdersTotal == 0 ? 0 : Model.Invoiced * 100 / Model.OrdersTotal)% of orders</span></div>
+    <div class="stat"><span class="stat-label">Waiting to send</span><span class="stat-value">@Model.Pending</span><span class="stat-sub">retried with backoff</span></div>
+    <div class="stat"><span class="stat-label">Needs attention</span><span class="stat-value @(Model.DeadLetters > 0 ? "text-danger" : "")">@Model.DeadLetters</span><span class="stat-sub"><a href="/Failures">see failures →</a></span></div>
+</div>
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head"><h2>Last scheduled sync</h2>
+            @if (Model.LastPull is { } lp) { <span class="badge status-@lp.Status.ToString().ToLowerInvariant()">@lp.Status</span> }</div>
+        @if (Model.LastPull is { } run)
+        {
+            <dl class="facts">
+                <div><dt>Started</dt><dd>@run.StartedAt.ToString("MMM d, HH:mm:ss") UTC</dd></div>
+                <div><dt>Duration</dt><dd>@(run.FinishedAt is { } f ? $"{(f - run.StartedAt).TotalSeconds:0.0} s" : "running")</dd></div>
+                <div><dt>Pages read</dt><dd>@run.Pages</dd></div>
+                <div><dt>Orders</dt><dd>@run.Fetched fetched · @run.Created new · @run.Updated updated</dd></div>
+            </dl>
+            @if (run.Error is not null) { <p class="text-danger small">@run.Error</p> }
+        }
+        else { <p class="muted">No sync has run yet. Press “Run sync now”.</p> }
+        <form method="post" asp-page-handler="Dispatch" class="mt"><button class="btn btn-ghost btn-sm">Send pending invoices now</button></form>
+    </div>
+    <div class="card">
+        <h2>Orders per day, last 14 days</h2>
+        <div class="bars">
+            @foreach (var d in Model.Daily)
+            {
+                <div class="bar-col" title="@d.Day: @d.Orders orders"><span class="bar-num">@(d.Orders > 0 ? d.Orders : "")</span><div class="bar-v" style="height:@(d.Orders * 100 / max)%"></div><span class="bar-lbl">@d.Day.Split(' ')[1]</span></div>
+            }
+        </div>
+    </div>
+</div>
+<div class="card">
+    <h2>Recent runs</h2>
+    <table class="table">
+        <thead><tr><th>#</th><th>Trigger</th><th>Started (UTC)</th><th>Status</th><th class="right">Pages</th><th class="right">Fetched</th><th class="right">New</th><th class="right">Updated</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Runs)
+            {
+                <tr><td class="muted">@r.Id</td><td><span class="badge trig-@r.Trigger">@r.Trigger</span></td><td>@r.StartedAt.ToString("MMM d, HH:mm:ss")</td>
+                    <td><span class="badge status-@r.Status.ToString().ToLowerInvariant()">@r.Status</span></td>
+                    <td class="right">@r.Pages</td><td class="right">@r.Fetched</td><td class="right">@r.Created</td><td class="right">@r.Updated</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
