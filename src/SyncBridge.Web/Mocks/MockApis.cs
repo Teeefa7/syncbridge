@@ -32,9 +32,28 @@ public class MockStore
 
     public MockStore()
     {
+        // 240 orders over the last 30 days, busier at weekends and with day-to-day noise, so the charts look like a real shop.
         var rnd = new Random(11);
-        var start = DateTimeOffset.UtcNow.AddDays(-30);
-        for (var i = 0; i < 240; i++) Add(rnd, start.AddMinutes(i * 30 * 24 * 60 / 240.0 + rnd.Next(0, 60)), i is 37 or 141 ? "no-email-on-file" : null);
+        var now = DateTimeOffset.UtcNow;
+        var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+        var weights = Enumerable.Range(0, 30).Select(d =>
+        {
+            var day = today.AddDays(d - 29);
+            var w = day.DayOfWeek switch { DayOfWeek.Saturday => 1.45, DayOfWeek.Sunday => 1.3, DayOfWeek.Monday => 0.8, DayOfWeek.Friday => 1.15, _ => 1.0 };
+            w *= 0.65 + rnd.NextDouble() * 0.7;
+            return d == 29 ? w * Math.Max(0.15, (now - today).TotalHours / 24) : w;
+        }).ToArray();
+        var counts = weights.Select(w => (int)Math.Floor(w / weights.Sum() * 240)).ToArray();
+        for (var k = 0; counts.Sum() < 240; k++) counts[k % 30 == 29 ? 0 : k % 30]++;
+        var times = new List<DateTimeOffset>();
+        for (var d = 0; d < 30; d++)
+        {
+            var dayStart = today.AddDays(d - 29);
+            var span = (d == 29 ? now - dayStart : TimeSpan.FromDays(1)).TotalMinutes;
+            for (var j = 0; j < counts[d]; j++) times.Add(dayStart.AddMinutes(rnd.NextDouble() * Math.Max(span - 1, 1)));
+        }
+        times.Sort();
+        for (var i = 0; i < times.Count; i++) Add(rnd, times[i], i is 37 or 141 ? "no-email-on-file" : null);
     }
 
     public ShopifyOrder AddNew() { lock (_lock) return Add(new Random(), DateTimeOffset.UtcNow, null); }

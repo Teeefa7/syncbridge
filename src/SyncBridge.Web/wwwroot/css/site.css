@@ -34,7 +34,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .side-nav a { color: #cbd5e1; padding: 9px 10px; border-radius: 8px; font-weight: 500; text-decoration: none; }
 .side-nav a:hover { background: #12303a; color: #fff; } .side-nav a.active { background: var(--brand); color: #fff; }
 .side-foot { margin-top: auto; color: #64748b; }
-.content { padding: 28px 36px; max-width: 1280px; width: 100%; }
+.content { padding: 28px 36px; max-width: 1480px; width: 100%; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 16px; }
 .actions { display: flex; gap: 10px; } .actions form { margin: 0; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }

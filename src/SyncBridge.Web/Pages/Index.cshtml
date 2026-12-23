@@ -18,7 +18,7 @@
 </div>
 <div class="grid-2">
     <div class="card">
-        <div class="card-head"><h2>Last scheduled sync</h2>
+        <div class="card-head"><h2>Last sync</h2>
             @if (Model.LastPull is { } lp) { <span class="badge status-@lp.Status.ToString().ToLowerInvariant()">@lp.Status</span> }</div>
         @if (Model.LastPull is { } run)
         {

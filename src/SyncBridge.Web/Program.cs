@@ -10,6 +10,9 @@ using SyncBridge.Web.Mocks;
 using SyncBridge.Web.Shopify;
 using SyncBridge.Web.Sync;
 
+// Money and dates are shown in US format whatever the server's locale is.
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
